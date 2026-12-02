@@ -17,7 +17,7 @@ Strict SHA-512 verification by default · No `sudo` · amd64 and arm64 · Cached
 [![CircleCI Community](https://img.shields.io/badge/community-CircleCI%20Discuss-343434.svg)](https://discuss.circleci.com/c/ecosystem/orbs)
 
 [![CircleCI orb and GitHub Actions](https://img.shields.io/badge/CI-CircleCI%20%7C%20GitHub%20Actions-3AD466?style=for-the-badge&labelColor=1B2A22)](#-github-actions)
-[![JFrog CLI 2.70.0 to 2.125.0](https://img.shields.io/badge/jf-2.70.0%20to%202.125.0-3AD466?style=for-the-badge&labelColor=1B2A22&logo=jfrog&logoColor=white)](#-checksum-verification)
+[![JFrog CLI 2.70.0 to 2.134.0](https://img.shields.io/badge/jf-2.70.0%20to%202.134.0-3AD466?style=for-the-badge&labelColor=1B2A22&logo=jfrog&logoColor=white)](#-checksum-verification)
 [![amd64 and arm64](https://img.shields.io/badge/arch-amd64%20%7C%20arm64-3AD466?style=for-the-badge&labelColor=1B2A22&logo=linux&logoColor=white)](#-supported-platforms)
 [![SHA-512 verified by default](https://img.shields.io/badge/SHA--512-strict%20by%20default-3AD466?style=for-the-badge&labelColor=1B2A22)](#-checksum-verification)
 [![No sudo required](https://img.shields.io/badge/sudo-not%20required-3AD466?style=for-the-badge&labelColor=1B2A22)](#-secure-by-design)
@@ -103,7 +103,7 @@ Call `install` before any step that uses `jf`. On CircleCI, add the orb to `.cir
 version: 2.1
 
 orbs:
-  jfrog-orb: juburr/jfrog-orb@1.1.2
+  jfrog-orb: juburr/jfrog-orb@1.1.3
 
 jobs:
   publish:
@@ -134,22 +134,22 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - uses: juburr/jfrog-orb/actions/install@v1.1.2
-      - uses: juburr/jfrog-orb/actions/configure@v1.1.2
+      - uses: juburr/jfrog-orb/actions/install@v1.1.3
+      - uses: juburr/jfrog-orb/actions/configure@v1.1.3
         env:
           JF_URL: ${{ vars.JF_URL }}
           JF_ACCESS_TOKEN: ${{ secrets.JF_ACCESS_TOKEN }}
-      - uses: juburr/jfrog-orb/actions/ping@v1.1.2
+      - uses: juburr/jfrog-orb/actions/ping@v1.1.3
       - run: jf rt upload "dist/*" my-generic-repo/
 ```
 
-See [GitHub Actions](#-github-actions) for how the actions map to the orb's commands. CircleCI has no `latest` tag for registry orbs, so pin a release (for the actions, a release tag such as `v1.1.2`). The orb version badge above shows the newest one.
+See [GitHub Actions](#-github-actions) for how the actions map to the orb's commands. CircleCI has no `latest` tag for registry orbs, so pin a release (for the actions, a release tag such as `v1.1.3`). The orb version badge above shows the newest one.
 
 > [!TIP]
 > Upgrading and passing `access_token: ${MY_TOKEN}` to `configure`? Its credential parameters now take the variable's name instead. See [Upgrading](#-upgrading).
 
 > [!NOTE]
-> In the default `strict` mode, `install` refuses `jf` releases its checksum table doesn't list (2.125.0 is the newest). See [Checksum Verification](#-checksum-verification).
+> In the default `strict` mode, `install` refuses `jf` releases its checksum table doesn't list (2.134.0 is the newest). See [Checksum Verification](#-checksum-verification).
 
 ## 🍳 Recipes
 
@@ -160,7 +160,7 @@ Each recipe assumes the orb is imported as `jfrog-orb`, as in the [Quick Start](
 ```yaml
 steps:
   - jfrog-orb/install:
-      version: "2.125.0"
+      version: "2.134.0"
 ```
 
 ### Connect to Artifactory and Upload a Build
@@ -254,7 +254,7 @@ Installs JFrog CLI (`jf`) for Linux on amd64 or arm64, matching the executor's C
 
 | Parameter | Default | Description |
 | --- | --- | --- |
-| `version` | `2.125.0` | The `jf` version to install; a leading `v` is ignored. Values that aren't a release version, such as `latest`, are rejected. |
+| `version` | `2.134.0` | The `jf` version to install; a leading `v` is ignored. Values that aren't a release version, such as `latest`, are rejected. |
 | `install_path` | *(empty)* | Absolute path of the directory to install `jf` into, writable without root. Empty means `$HOME/bin`. Created if needed, and added to `PATH` for later steps when it isn't already on it. A leading `~/` is expanded. |
 | `verify_checksums` | `strict` | `strict`, `known_versions`, or `"false"` (not recommended). See [Checksum Verification](#-checksum-verification). |
 | `caching` | `true` | Restore and save the `jf` binary with the CircleCI cache, keyed by version, CPU architecture and home directory. Only verified releases are cached, and a cached release is verified again before it is installed. |
@@ -299,7 +299,7 @@ Each of the orb's commands has a GitHub Action of the same name. The actions run
 
 The [Quick Start](#-quick-start) shows a complete workflow. How they differ from the orb's commands:
 
-- **Versions.** An action is referenced by the repository's release tag, such as `v1.1.2`, the same tag the orb is published from. There is no moving major tag such as `v1` yet. For the strongest pinning, use the tag's commit SHA: `juburr/jfrog-orb/actions/configure@<sha> # v1.1.1`.
+- **Versions.** An action is referenced by the repository's release tag, such as `v1.1.3`, the same tag the orb is published from. There is no moving major tag such as `v1` yet. For the strongest pinning, use the tag's commit SHA: `juburr/jfrog-orb/actions/configure@<sha> # v1.1.1`.
 - **Credentials.** As in the orb, `access_token`, `username` and `password` name environment variables. Set them from secrets in the `env` of the `configure` step, so no other step sees the token: the server profile `configure` writes under `~/.jfrog` serves later `jf` commands in the job.
 - **Environment variables.** The orb expands `$NAME` in `configure`'s `server_id`, `url` and `artifactory_url`, and in `ping`'s `server_id`, with the CircleCI CLI, which GitHub's runners don't have. Without it, `configure` and `ping` replace `$NAME` and `${NAME}` themselves with the value of that environment variable, or with nothing when it is unset, and expand nothing else. So `url`'s default, `${JF_URL}`, reads `JF_URL` from the step's environment, as on CircleCI. GitHub's expressions, such as `url: ${{ vars.JF_URL }}`, work too. `install` takes `version` and `install_path` as they are, apart from a leading `~/` in `install_path`.
 - **Booleans.** CircleCI checks the orb's booleans before any step runs. The actions' inputs are plain strings, which the scripts check: `overwrite`, `insecure_tls`, `encrypt_password` and `set_default` take `true` or `false`.
@@ -382,7 +382,7 @@ Linux executors on `x86_64` (amd64) and `aarch64`/`arm64` (arm64), including Cir
 
 The download cache is keyed by `jf` version, executor architecture and home directory, so amd64 and arm64 jobs never share a cached binary. On executors whose `PATH` doesn't already include `install_path` (for example, machine executors), `install` adds it for later steps through `BASH_ENV`.
 
-`install` needs bash 4 or newer, `curl` or `wget`, `awk`, and the standard coreutils, including `mktemp` and, when it verifies, `sha512sum`. `configure` and `ping` run under `/bin/bash` and expand their parameters with the CircleCI CLI (`circleci`), or without it, as on GitHub's runners, expand `$NAME` and `${NAME}` themselves. `configure` with `encrypt_password: true` needs `base64`. CI runs `install` and `configure` on `cimg/base` (amd64) and on an `ubuntu-2404` machine with `arm.medium` (arm64), with `jf` 2.125.0 and 2.70.0, the newest and oldest versions in the table. `ping` needs a live Artifactory, so its CircleCI tests run against a stubbed `jf`.
+`install` needs bash 4 or newer, `curl` or `wget`, `awk`, and the standard coreutils, including `mktemp` and, when it verifies, `sha512sum`. `configure` and `ping` run under `/bin/bash` and expand their parameters with the CircleCI CLI (`circleci`), or without it, as on GitHub's runners, expand `$NAME` and `${NAME}` themselves. `configure` with `encrypt_password: true` needs `base64`. CI runs `install` and `configure` on `cimg/base` (amd64) and on an `ubuntu-2404` machine with `arm.medium` (arm64), with `jf` 2.134.0 and 2.70.0, the newest and oldest versions in the table. `ping` needs a live Artifactory, so its CircleCI tests run against a stubbed `jf`.
 
 The [GitHub Actions](#-github-actions) run on GitHub-hosted `ubuntu-24.04` (amd64) and `ubuntu-24.04-arm` (arm64) runners, which CI covers, pinging a local stand-in for Artifactory there, and on self-hosted Linux runners with the same tools.
 
@@ -417,7 +417,7 @@ The `install` command checks the downloaded `jf` binary against a SHA-512 lookup
 | `known_versions` | ✅ Verified; install fails on mismatch | ⚠️ Installed **unverified**, with a warning |
 | `"false"` | ⚠️ Not verified | ⚠️ Installed **unverified** |
 
-The table lists every `jf` release from 2.70.0 through 2.125.0, the default `version`, on both architectures. Each entry comes from a `releases.jfrog.io` download whose SHA-256 matched the checksum Artifactory records for that file. If you pin a `jf` release newer than this orb, `strict` fails until the orb is upgraded. Upgrade the orb (or [contribute the checksum](#-contributing)) rather than opting out. Use `known_versions` only as a temporary opt-out, for cases where you accept running an unverified binary.
+The table lists every `jf` release from 2.70.0 through 2.134.0, the default `version`, on both architectures. Each entry comes from a `releases.jfrog.io` download whose SHA-256 matched the checksum Artifactory records for that file. If you pin a `jf` release newer than this orb, `strict` fails until the orb is upgraded. Upgrade the orb (or [contribute the checksum](#-contributing)) rather than opting out. Use `known_versions` only as a temporary opt-out, for cases where you accept running an unverified binary.
 
 > [!WARNING]
 > **Changed in v1.0.0:** the default was previously `known_versions`, which installed unlisted versions without verification. Pipelines that pin a `jf` version newer than the orb's table now fail until they upgrade the orb or set `verify_checksums: known_versions` explicitly.

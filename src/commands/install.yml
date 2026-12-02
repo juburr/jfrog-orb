@@ -30,9 +30,9 @@ parameters:
       verification and is not recommended.
   version:
     type: string
-    default: "2.125.0"
+    default: "2.134.0"
     description: >
-      Version of JFrog CLI to install, such as 2.125.0. A leading "v" is
+      Version of JFrog CLI to install, such as 2.134.0. A leading "v" is
       ignored, and environment variables are expanded.
 steps:
   - when:

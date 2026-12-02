@@ -31,9 +31,9 @@ inputs:
     default: strict
   version:
     description: >
-      Version of JFrog CLI to install, such as 2.125.0. A leading "v" is
+      Version of JFrog CLI to install, such as 2.134.0. A leading "v" is
       ignored.
-    default: "2.125.0"
+    default: "2.134.0"
 
 runs:
   using: composite
